@@ -10,6 +10,14 @@ A ScriptHookV `.asi` plugin for **GTA V Legacy (single-player only)**. It pushes
 
 > GTA V **Enhanced** is not supported. The plugin detects `GTA5_Enhanced.exe` and refuses to touch the game. Do not use in GTA Online; ScriptHookV itself closes the game when you go online, and this plugin also stops applying anything if a network session is detected.
 
+## Screenshots
+
+| Distance & LOD | World Objects |
+|---|---|
+| ![Distance & LOD: runtime rows and settings.xml rows](docs/screenshots/distance-lod.webp) | ![World Objects: hide movable objects, trees, poles and more](docs/screenshots/world-objects.webp) |
+
+![Options & about: toggle key, UI scale, game detection](docs/screenshots/options-about.webp)
+
 ## What can really change at runtime
 
 GTA V has no documented interface for changing the *menu* graphics options (texture/shader/shadow/reflection quality, MSAA, resolution and so on) at runtime. They live in an internal settings structure whose layout is undocumented and changes between builds. This plugin does **not** use guessed memory offsets. It uses two mechanisms, and the UI labels every row with the one it uses:
