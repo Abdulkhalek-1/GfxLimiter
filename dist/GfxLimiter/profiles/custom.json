@@ -1,0 +1,10 @@
+{
+  "name": "custom",
+  "description": "Template: all overrides off. Enable entries in the menu and press 'Save' with this profile selected.",
+  "settings": {
+    "lod_scale": { "override": false, "value": 1.0 },
+    "ped_density": { "override": false, "value": 1.0 },
+    "vehicle_density": { "override": false, "value": 1.0 }
+  },
+  "settings_xml": {}
+}

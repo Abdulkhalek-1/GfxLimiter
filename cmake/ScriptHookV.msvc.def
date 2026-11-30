@@ -1,0 +1,16 @@
+; Exported symbols of ScriptHookV.dll that this plugin uses, exactly as listed
+; in the official SDK import library (ScriptHookV_SDK_1.0.617.1a/lib/ScriptHookV.lib).
+LIBRARY ScriptHookV.dll
+EXPORTS
+    ?scriptRegister@@YAXPEAUHINSTANCE__@@P6AXXZ@Z
+    ?scriptUnregister@@YAXPEAUHINSTANCE__@@@Z
+    ?scriptWait@@YAXK@Z
+    ?keyboardHandlerRegister@@YAXP6AXKGEHHHH@Z@Z
+    ?keyboardHandlerUnregister@@YAXP6AXKGEHHHH@Z@Z
+    ?presentCallbackRegister@@YAXP6AXPEAX@Z@Z
+    ?presentCallbackUnregister@@YAXP6AXPEAX@Z@Z
+    ?nativeInit@@YAX_K@Z
+    ?nativePush64@@YAX_K@Z
+    ?nativeCall@@YAPEA_KXZ
+    ?getGameVersion@@YA?AW4eGameVersion@@XZ
+    ?worldGetAllObjects@@YAHPEAHH@Z

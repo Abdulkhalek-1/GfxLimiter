@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work in game
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: GfxLimiter supports **GTA V Legacy, story mode only**. Enhanced and GTA Online are not supported.
+  - type: input
+    id: version
+    attributes:
+      label: GfxLimiter version
+      description: Shown in the menu title bar and under Options & about.
+      placeholder: "1.4.0"
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game build and ScriptHookV version
+      description: The game line under Options & about, e.g. "Legacy 1.0.3889.0".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Which setting or category, which value, and what you saw in game.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Enable "Debug logging" under Options & about, reproduce the problem, then paste or attach GfxLimiter\gfxlimiter.log.
+      render: text
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods installed
+      description: Other .asi / ScriptHookV / map mods, if any.

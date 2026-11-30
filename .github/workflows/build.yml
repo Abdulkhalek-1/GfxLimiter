@@ -1,0 +1,44 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mingw:
+    name: Tests + MinGW-w64 package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 ninja-build zip
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+      - name: Offline tests
+        run: |
+          cmake -S . -B build-host -G Ninja
+          cmake --build build-host
+          ctest --test-dir build-host --output-on-failure
+      - name: Build and package the plugin
+        run: scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GfxLimiter-GTAV-Legacy
+          path: release/*.zip
+
+  msvc:
+    name: MSVC x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-msvc -A x64 -DGFXL_BUILD_TESTS=OFF
+      - name: Build
+        run: cmake --build build-msvc --config Release

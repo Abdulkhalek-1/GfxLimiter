@@ -1,0 +1,25 @@
+{
+  "name": "ultra_low",
+  "description": "Moderately below the game's minimum at runtime; settings.xml at the lowest in-menu values.",
+  "settings": {
+    "lod_scale": { "override": true, "value": 0.5 },
+    "distant_cars_disabled": { "override": true, "value": true },
+    "reduce_ped_model_budget": { "override": true, "value": true },
+    "reduce_vehicle_model_budget": { "override": true, "value": true },
+    "shadow_sample_type": { "override": true, "choice": "CSM_ST_LINEAR" },
+    "disable_procobj": { "override": true, "value": true },
+    "ped_density": { "override": true, "value": 0.4 },
+    "scenario_ped_density": { "override": true, "value": 0.4 },
+    "vehicle_density": { "override": true, "value": 0.4 },
+    "random_vehicle_density": { "override": true, "value": 0.4 },
+    "parked_vehicle_density": { "override": true, "value": 0.3 }
+  },
+  "settings_xml": {
+    "TextureQuality": 0, "ShaderQuality": 0, "AnisotropicFiltering": 0,
+    "ShadowQuality": 0, "Shadow_SoftShadows": 0, "Shadow_Distance": 1.0,
+    "ReflectionQuality": 0, "ReflectionMSAA": 0, "WaterQuality": 0,
+    "ParticleQuality": 0, "GrassQuality": 0, "Tessellation": 0, "SSAO": 0,
+    "MSAA": 0, "TXAA_Enabled": false, "PostFX": 0, "DoF": false, "MotionBlurStrength": 0.0,
+    "MaxLodScale": 0.0, "PedLodBias": 0.0, "VehicleLodBias": 0.0
+  }
+}
