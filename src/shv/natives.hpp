@@ -155,6 +155,9 @@ inline void SET_DEEP_OCEAN_SCALER(float v) { invoke<void>(0xB96B00E976BE977F, v)
 inline float GET_DEEP_OCEAN_SCALER() { return invoke<float>(0x2B2A2CC86778B619); }
 inline void RESET_DEEP_OCEAN_SCALER() { invoke<void>(0x5E5E99285AE812DB); }
 
+// SKY
+inline void UNLOAD_ALL_CLOUD_HATS() { invoke<void>(0x957E790EA1727B64); }
+
 // HUD (feed notification above the minimap)
 inline void BEGIN_TEXT_COMMAND_THEFEED_POST(const char* text) { invoke<void>(0x202709F4C58A0424, text); }
 inline void ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(const char* text) { invoke<void>(0x6C188BE134E074AA, text); }

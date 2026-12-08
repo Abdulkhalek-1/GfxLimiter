@@ -91,6 +91,10 @@ void RuntimeController::buildAppliers() {
     // Lighting
     set("artificial_lights_off", {[=](double v) { n::SET_ARTIFICIAL_LIGHTS_STATE(b(v)); },
                                   [] { n::SET_ARTIFICIAL_LIGHTS_STATE(false); }, nullptr});
+    set("unload_cloud_hats", {[=](double v) {
+                                  if (b(v)) n::UNLOAD_ALL_CLOUD_HATS();
+                              },
+                              nullptr, nullptr});
     // Water
     set("deep_ocean_scaler", {[=](double v) { n::SET_DEEP_OCEAN_SCALER(f(v)); }, [] { n::RESET_DEEP_OCEAN_SCALER(); },
                               [] { return std::optional<double>(n::GET_DEEP_OCEAN_SCALER()); }});

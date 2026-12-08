@@ -2,9 +2,10 @@
 
 All versions target GTA V **Legacy**, single-player, with ScriptHookV.
 
-## Unreleased
+## 1.5.0 — 2026-12-08
 - **Next profile hotkey** (Options & about → *Next profile key*): switches to the next profile and applies it immediately, even with the menu closed; a game notification shows which profile is active. Unbound by default; stored as `options.next_profile_key`. ([#1](https://github.com/Abdulkhalek-1/GfxLimiter/issues/1))
 - Profiles can be **renamed**, and profile names may contain spaces.
+- **Remove cloud layers** (Lighting, runtime): removes the clouds from the sky without changing the weather; they return with the next weather change after you switch it off. ([#2](https://github.com/Abdulkhalek-1/GfxLimiter/issues/2))
 
 ## 1.4.0 — 2026-11-30
 First public release.

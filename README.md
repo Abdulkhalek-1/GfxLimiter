@@ -45,6 +45,7 @@ Orange rows in the UI are *experimental*: the native is real, but its parameter 
 | Shadows | Screen-size check *(exp.)* | `CASCADE_SHADOWS_SET_SCREEN_SIZE_CHECK_ENABLED` | persistent | bool | |
 | Shadows | Shadowed lights without shadows | `RENDER_SHADOWED_LIGHTS_WITH_NO_SHADOWS` | persistent | bool | |
 | Lighting | Turn off artificial lights *(exp.)* | `SET_ARTIFICIAL_LIGHTS_STATE` | persistent | bool | EMP-style blackout |
+| Lighting | Remove cloud layers *(exp.)* | `UNLOAD_ALL_CLOUD_HATS` | persistent | bool | removes the clouds; re-done every second because weather changes reload them. No restore native: clouds return with the next weather change. Weather itself is unchanged. (`SET_CLOUDS_ALPHA` was tried and had no visible effect in-game) |
 | Water | Deep ocean wave scaler | `SET_DEEP_OCEAN_SCALER` | persistent | -2 … 10 | read back via `GET_DEEP_OCEAN_SCALER`, restored with `RESET_DEEP_OCEAN_SCALER` |
 | Post Processing | Motion blur strength (runtime) / scaling *(exp.)* | `SET_GAMEPLAY_CAM_MAX_MOTION_BLUR_STRENGTH_THIS_UPDATE`, `…_SCALING_THIS_UPDATE` | per-frame | -1 … 5 | |
 | Post Processing | Film noise override *(exp.)* | `SET_NOISEOVERIDE` + `SET_NOISINESSOVERIDE` | persistent | -1 … 5 | |

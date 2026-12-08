@@ -141,6 +141,12 @@ std::vector<SettingDef> buildRuntimeDefs() {
         "Turns off all artificial light sources in the map (street, building, vehicle lights, emissives). Used by the "
         "game for the EMP blackout.",
         "Gameplay-visible (night becomes dark). Restored with SET_ARTIFICIAL_LIGHTS_STATE(false).", 323, true));
+    v.push_back(makeBool(
+        "unload_cloud_hats", "Remove cloud layers", C::Lighting, M::Persistent,
+        "UNLOAD_ALL_CLOUD_HATS (0x957E790EA1727B64)", 0, 1,
+        "Unloads every cloud-hat layer in the sky, re-done every second because weather changes load them again.",
+        "No restore native: the clouds come back with the next weather change. Weather itself is not changed.",
+        323, true));
 
     // ---------------- Water ----------------
     v.push_back(makeFloat(
