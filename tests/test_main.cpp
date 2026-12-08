@@ -257,7 +257,7 @@ static void testConfigAndProfiles() {
   // comments are tolerated
   "version": 1,
   "my_unknown_field": {"keep": [1, 2, 3]},
-  "options": {"toggle_key": 120, "auto_apply": false, "future_option": "x"},
+  "options": {"toggle_key": 120, "next_profile_key": 121, "auto_apply": false, "future_option": "x"},
   "state": {
     "settings": {
       "lod_scale": {"override": true, "value": -0.5},
@@ -273,6 +273,7 @@ static void testConfigAndProfiles() {
     std::string err;
     CHECK(cfg.loadOptions(&err));
     CHECK(cfg.app().toggleKey == 120);
+    CHECK(cfg.app().nextProfileKey == 121);
     GraphicsManager gm;
     std::vector<std::string> warnings;
     cfg.loadState(gm, &warnings);
@@ -293,12 +294,17 @@ static void testConfigAndProfiles() {
     CHECK(saved["my_unknown_field"]["keep"].size() == 3);
     CHECK(saved["options"]["future_option"] == "x");
     CHECK(saved["options"]["toggle_key"] == 120);
+    CHECK(saved["options"]["next_profile_key"] == 121);
     CHECK(saved["state"]["settings"].contains("not_a_setting"));  // unknown entries preserved
     CHECK(saved["state"]["settings"]["lod_scale"]["value"] == -0.5);
 
     ProfileManager pm(g_tmp / "cfg" / "profiles");
     CHECK(!pm.save("../evil", gm, &err));
-    CHECK(!ProfileManager::isValidName("a b"));
+    CHECK(ProfileManager::isValidName("Night Drive"));
+    CHECK(!ProfileManager::isValidName(" lead"));
+    CHECK(!ProfileManager::isValidName("trail "));
+    CHECK(!ProfileManager::isValidName("a/b"));
+    CHECK(pm.next("anything").empty());  // no profiles yet
     CHECK(pm.save("test_profile", gm, &err));
     CHECK(pm.list().size() == 1 && pm.list()[0] == "test_profile");
 
@@ -308,7 +314,26 @@ static void testConfigAndProfiles() {
     auto s2 = gm2.snapshot();
     CHECK(s2.active[lod].overrideEnabled && s2.active[lod].value == -0.5);  // auto-apply default on
     CHECK(s2.limits[lod].min == -1 && s2.limits[lod].max == 3);
-    CHECK(pm.remove("test_profile", &err));
+
+    // Rename keeps the content, refuses to overwrite, rewrites "name".
+    CHECK(pm.save("other", gm, &err));
+    CHECK(!pm.rename("test_profile", "other", &err));
+    CHECK(!pm.rename("missing", "x", &err));
+    CHECK(!pm.rename("test_profile", "bad/name", &err));
+    CHECK(pm.rename("test_profile", "Night Drive", &err));
+    CHECK(pm.list() == (std::vector<std::string>{"Night Drive", "other"}));
+    json renamed;
+    CHECK(readJsonFile(pm.pathFor("Night Drive"), &renamed, &err));
+    CHECK(renamed["name"] == "Night Drive");
+    CHECK(renamed["settings"]["lod_scale"]["value"] == -0.5);
+
+    // next() cycles in list order and wraps; unknown current -> first.
+    CHECK(pm.next("Night Drive") == "other");
+    CHECK(pm.next("other") == "Night Drive");
+    CHECK(pm.next("") == "Night Drive");
+    CHECK(pm.remove("other", &err));
+    CHECK(pm.next("Night Drive") == "Night Drive");  // single profile
+    CHECK(pm.remove("Night Drive", &err));
     CHECK(pm.list().empty());
 
     // Shipped example profiles must load without warnings.

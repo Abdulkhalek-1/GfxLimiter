@@ -155,4 +155,11 @@ inline void SET_DEEP_OCEAN_SCALER(float v) { invoke<void>(0xB96B00E976BE977F, v)
 inline float GET_DEEP_OCEAN_SCALER() { return invoke<float>(0x2B2A2CC86778B619); }
 inline void RESET_DEEP_OCEAN_SCALER() { invoke<void>(0x5E5E99285AE812DB); }
 
+// HUD (feed notification above the minimap)
+inline void BEGIN_TEXT_COMMAND_THEFEED_POST(const char* text) { invoke<void>(0x202709F4C58A0424, text); }
+inline void ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(const char* text) { invoke<void>(0x6C188BE134E074AA, text); }
+inline int END_TEXT_COMMAND_THEFEED_POST_TICKER(bool blink, bool p1) {
+    return invoke<int>(0x2ED7843F8F801023, static_cast<BOOL_>(blink), static_cast<BOOL_>(p1));
+}
+
 }  // namespace natives

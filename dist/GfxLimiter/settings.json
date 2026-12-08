@@ -2,6 +2,7 @@
   "version": 1,
   "options": {
     "toggle_key": 118,
+    "next_profile_key": 0,
     "ui_scale": 1.0,
     "settings_xml_path": "",
     "last_profile": "",

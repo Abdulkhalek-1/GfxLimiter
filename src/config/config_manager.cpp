@@ -23,6 +23,10 @@ bool ConfigManager::loadOptions(std::string* error) {
         const int k = o["toggle_key"].get<int>();
         if (k > 0 && k < 256) app_.toggleKey = k;
     }
+    if (o.contains("next_profile_key") && o["next_profile_key"].is_number_integer()) {
+        const int k = o["next_profile_key"].get<int>();
+        if (k >= 0 && k < 256 && k != app_.toggleKey) app_.nextProfileKey = k;
+    }
     if (o.contains("ui_scale") && o["ui_scale"].is_number()) {
         const float s = o["ui_scale"].get<float>();
         if (s >= 0.5f && s <= 4.0f) app_.uiScale = s;
@@ -57,6 +61,7 @@ bool ConfigManager::save(const GraphicsManager& gm, std::string* error) {
     root["version"] = kSchemaVersion;
     json o = root.contains("options") && root["options"].is_object() ? root["options"] : json::object();
     o["toggle_key"] = app_.toggleKey;
+    o["next_profile_key"] = app_.nextProfileKey;
     o["ui_scale"] = app_.uiScale;
     o["settings_xml_path"] = app_.settingsXmlPath;
     o["last_profile"] = app_.lastProfile;

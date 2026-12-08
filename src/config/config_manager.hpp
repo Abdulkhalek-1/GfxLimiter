@@ -11,6 +11,7 @@ namespace gfxl {
 
 struct AppConfig {
     int toggleKey = 0x76;         // VK_F7
+    int nextProfileKey = 0;       // VK code that loads the next profile; 0 = unbound
     float uiScale = 1.0f;         // multiplied with resolution-based scale
     std::string settingsXmlPath;  // empty = auto (Documents\Rockstar Games\GTA V\settings.xml)
     std::string lastProfile;

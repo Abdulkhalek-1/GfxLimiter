@@ -28,6 +28,7 @@ struct MenuState {
     std::vector<std::string> profileNames;
     int profileIndex = -1;
     char newProfile[49] = {};
+    char renameTo[49] = {};
     bool profilesListed = false;
 };
 
@@ -51,6 +52,37 @@ void refreshProfiles(ModContext& m) {
     for (size_t i = 0; i < g_state.profileNames.size(); ++i)
         if (g_state.profileNames[i] == m.config->app().lastProfile) g_state.profileIndex = static_cast<int>(i);
     g_state.profilesListed = true;
+}
+
+// Loads a profile; `applyNow` commits runtime values even with auto-apply off.
+// Returns false (with the message set) on failure.
+bool loadProfile(ModContext& m, const std::string& name, bool applyNow) {
+    std::vector<std::string> warnings;
+    std::string err;
+    if (!m.profiles->load(name, m.graphics, &warnings, &err)) {
+        setMessage("Load failed: " + err, true);
+        return false;
+    }
+    if (applyNow) m.graphics.applyRuntime();
+    m.config->app().lastProfile = name;
+    for (size_t i = 0; i < g_state.profileNames.size(); ++i)
+        if (g_state.profileNames[i] == name) g_state.profileIndex = static_cast<int>(i);
+    g_state.rowErrors.clear();
+    setMessage("Profile '" + name + "' loaded" +
+                   (warnings.empty() ? "" : " with " + std::to_string(warnings.size()) +
+                                                " warning(s), see gfxlimiter.log") +
+                   (applyNow || m.graphics.autoApply() ? "" : " - press Apply") +
+                   ". settings.xml values are staged; use 'Write settings.xml' to save them.",
+               !warnings.empty());
+    return true;
+}
+
+std::string keyName(int vk) {
+    if (vk == 0) return "none";
+    char name[64] = "?";
+    const UINT scan = MapVirtualKeyW(static_cast<UINT>(vk), MAPVK_VK_TO_VSC);
+    if (scan) GetKeyNameTextA(static_cast<LONG>(scan << 16), name, sizeof(name));
+    return name;
 }
 
 std::string fmtNum(double v) {
@@ -433,29 +465,44 @@ void drawToolbar(ModContext& m, const GraphicsManager::Snapshot& s) {
     }
     ImGui::SameLine();
     ImGui::BeginDisabled(g_state.profileIndex < 0);
-    if (ImGui::Button("Load")) {
-        const std::string name = g_state.profileNames[g_state.profileIndex];
-        std::vector<std::string> warnings;
-        std::string err;
-        if (m.profiles->load(name, m.graphics, &warnings, &err)) {
-            m.config->app().lastProfile = name;
-            g_state.rowErrors.clear();
-            setMessage("Profile '" + name + "' loaded" +
-                           (warnings.empty() ? "" : " with " + std::to_string(warnings.size()) +
-                                                        " warning(s), see gfxlimiter.log") +
-                           (s.autoApply ? "" : " - press Apply") +
-                           ". settings.xml values are staged; use 'Write settings.xml' to save them.",
-                       !warnings.empty());
-        } else {
-            setMessage("Load failed: " + err, true);
-        }
-    }
+    if (ImGui::Button("Load")) loadProfile(m, g_state.profileNames[g_state.profileIndex], false);
     ImGui::SameLine();
     if (ImGui::Button("Save")) {
         const std::string name = g_state.profileNames[g_state.profileIndex];
         std::string err;
         if (m.profiles->save(name, m.graphics, &err)) setMessage("Profile '" + name + "' saved");
         else setMessage("Save failed: " + err, true);
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Rename")) {
+        std::snprintf(g_state.renameTo, sizeof(g_state.renameTo), "%s",
+                      g_state.profileNames[g_state.profileIndex].c_str());
+        ImGui::OpenPopup("rename_profile");
+    }
+    if (ImGui::BeginPopup("rename_profile")) {
+        ImGui::Text("Rename profile '%s' to:", g_state.profileNames[g_state.profileIndex].c_str());
+        ImGui::SetNextItemWidth(ImGui::GetFontSize() * 12);
+        if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+        const bool enter = ImGui::InputText("##renameto", g_state.renameTo, sizeof(g_state.renameTo),
+                                            ImGuiInputTextFlags_EnterReturnsTrue);
+        if (ImGui::Button("Rename") || enter) {
+            const std::string from = g_state.profileNames[g_state.profileIndex];
+            const std::string to = g_state.renameTo;
+            std::string err;
+            if (m.profiles->rename(from, to, &err)) {
+                if (m.config->app().lastProfile == from) m.config->app().lastProfile = to;
+                setMessage("Profile '" + from + "' renamed to '" + to + "'");
+                refreshProfiles(m);
+                for (size_t i = 0; i < g_state.profileNames.size(); ++i)
+                    if (g_state.profileNames[i] == to) g_state.profileIndex = static_cast<int>(i);
+            } else {
+                setMessage("Rename failed: " + err, true);
+            }
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel")) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete")) ImGui::OpenPopup("confirm_delete");
@@ -500,17 +547,30 @@ void drawToolbar(ModContext& m, const GraphicsManager::Snapshot& s) {
 
 void drawOptions(ModContext& m) {
     ImGui::SeparatorText("Menu");
-    char keyName[64] = "?";
-    const UINT scan = MapVirtualKeyW(static_cast<UINT>(m.toggleKey.load()), MAPVK_VK_TO_VSC);
-    if (scan) GetKeyNameTextA(static_cast<LONG>(scan << 16), keyName, sizeof(keyName));
-    ImGui::Text("Toggle key: %s (VK 0x%02X)", keyName, m.toggleKey.load());
+    UiManager& ui = UiManager::instance();
+    ImGui::Text("Toggle key: %s (VK 0x%02X)", keyName(m.toggleKey.load()).c_str(), m.toggleKey.load());
     ImGui::SameLine();
-    if (UiManager::instance().captureNextKey()) {
+    if (ui.capturingKeyFor(m.toggleKey)) {
         ImGui::TextColored(kYellow, "Press a key... (Esc cancels)");
-    } else if (ImGui::Button("Change")) {
-        UiManager::instance().beginKeyCapture();
+    } else if (ImGui::Button("Change##toggle")) {
+        ui.beginKeyCapture(m.toggleKey);
     }
     m.config->app().toggleKey = m.toggleKey.load();
+
+    ImGui::Text("Next profile key: %s", keyName(m.nextProfileKey.load()).c_str());
+    ImGui::SameLine();
+    if (ui.capturingKeyFor(m.nextProfileKey)) {
+        ImGui::TextColored(kYellow, "Press a key... (Esc cancels)");
+    } else {
+        if (ImGui::Button("Change##nextprofile")) ui.beginKeyCapture(m.nextProfileKey);
+        ImGui::SameLine();
+        ImGui::BeginDisabled(m.nextProfileKey.load() == 0);
+        if (ImGui::Button("Clear##nextprofile")) m.nextProfileKey = 0;
+        ImGui::EndDisabled();
+    }
+    ImGui::SetItemTooltip("Loads the next profile (alphabetical, wrapping around) and applies it at once, "
+                          "with the menu open or closed. A notification shows the profile name.");
+    m.config->app().nextProfileKey = m.nextProfileKey.load();
     // UI scale is edited as a pending value and only applied on "Set": changing
     // the scale while dragging would resize the slider under the cursor.
     static float pendingScale = -1.0f;
@@ -572,6 +632,19 @@ void drawOptions(ModContext& m) {
 }
 
 }  // namespace
+
+void loadNextProfile(ModContext& m) {
+    if (!m.profiles || !m.config) return;
+    refreshProfiles(m);
+    const std::string name = m.profiles->next(m.config->app().lastProfile);
+    if (name.empty()) {
+        setMessage("No profiles to switch to", true);
+        m.notify("GfxLimiter: no profiles found");
+        return;
+    }
+    if (loadProfile(m, name, true)) m.notify("GfxLimiter profile: " + name);
+    else m.notify("GfxLimiter: " + g_state.message);
+}
 
 void drawMenu(ModContext& m, float scale) {
     const ImGuiViewport* vp = ImGui::GetMainViewport();

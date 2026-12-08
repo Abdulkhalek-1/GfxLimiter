@@ -212,8 +212,10 @@ void stateFromJson(GraphicsManager& gm, const json& j, std::vector<std::string>*
 
 bool ProfileManager::isValidName(const std::string& name) {
     if (name.empty() || name.size() > 48) return false;
+    if (name.front() == ' ' || name.back() == ' ') return false;  // Windows trims trailing spaces
     return std::all_of(name.begin(), name.end(), [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' ||
+               c == ' ';
     });
 }
 
@@ -248,7 +250,7 @@ bool ProfileManager::load(const std::string& name, GraphicsManager& gm, std::vec
 
 bool ProfileManager::save(const std::string& name, const GraphicsManager& gm, std::string* error) {
     if (!isValidName(name)) {
-        if (error) *error = "invalid profile name (use letters, digits, '_' or '-')";
+        if (error) *error = "invalid profile name (use letters, digits, spaces, '_' or '-')";
         return false;
     }
     json base = json::object();
@@ -273,6 +275,40 @@ bool ProfileManager::remove(const std::string& name, std::string* error) {
         return false;
     }
     return true;
+}
+
+bool ProfileManager::rename(const std::string& from, const std::string& to, std::string* error) {
+    if (!isValidName(from) || !isValidName(to)) {
+        if (error) *error = "invalid profile name (use letters, digits, spaces, '_' or '-')";
+        return false;
+    }
+    std::error_code ec;
+    if (!std::filesystem::exists(pathFor(from), ec)) {
+        if (error) *error = "profile not found";
+        return false;
+    }
+    // Case-only renames are the same file on Windows, so they are allowed.
+    const bool sameFile = std::filesystem::exists(pathFor(to), ec) &&
+                          std::filesystem::equivalent(pathFor(from), pathFor(to), ec);
+    if (!sameFile && std::filesystem::exists(pathFor(to), ec)) {
+        if (error) *error = "a profile named '" + to + "' already exists";
+        return false;
+    }
+    json j;
+    if (!readJsonFile(pathFor(from), &j, error)) return false;
+    if (j.is_object()) j["name"] = to;
+    if (!writeJsonFile(pathFor(to), j, error)) return false;
+    if (!sameFile) std::filesystem::remove(pathFor(from), ec);
+    LOG_INFO("profile", "renamed profile '%s' to '%s'", from.c_str(), to.c_str());
+    return true;
+}
+
+std::string ProfileManager::next(const std::string& current) const {
+    const auto names = list();
+    if (names.empty()) return {};
+    auto it = std::find(names.begin(), names.end(), current);
+    if (it == names.end() || ++it == names.end()) return names.front();
+    return *it;
 }
 
 }  // namespace gfxl

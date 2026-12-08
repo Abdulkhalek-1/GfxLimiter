@@ -93,7 +93,8 @@ Files the plugin creates: `GfxLimiter\gfxlimiter.log` (rotates at 1 MB), `GfxLim
 * **Auto-apply**: runtime edits take effect while you drag. When it is off, use **Apply** / **Revert**.
 * Per row: **On** checkbox (override vs engine default), slider plus exact numeric input (press Enter), **Reset**, **Limits** (hard min/max; out-of-range input is *rejected with a message, never silently clamped*).
 * Status column: `Live` (native called with your value), `Not applied` (staged, Apply pending), `Default`, `Blocked` (mod off, loading screen, online), `Unsupported` (native missing on your build).
-* **Reset category**, **profiles** (Load / Save / Save as / Delete, stored in `GfxLimiter\profiles\*.json`), **Save config** (`GfxLimiter\settings.json`, loaded at startup).
+* **Reset category**, **profiles** (Load / Save / Save as / Rename / Delete, stored in `GfxLimiter\profiles\*.json`; names may use letters, digits, spaces, `_` and `-`), **Save config** (`GfxLimiter\settings.json`, loaded at startup).
+* **Next profile key** (Options & about, unbound by default): loads the next profile in alphabetical order, wrapping around, and applies it at once, with the menu open or closed. A game notification shows the profile name. settings.xml values from the profile are only staged, as with **Load**.
 * settings.xml section: **Write settings.xml**, **Reload from disk**, **Discard unsaved**, **Restore backup**.
 * Mouse: while the menu is open the plugin switches the game into its own cursor mode (`SET_MOUSE_CURSOR_THIS_FRAME`, as the in-game browser does) and drives the menu from the game's cursor controls (237–242), falling back to the Windows cursor position. The menu draws the arrow. Keyboard: arrows/Tab/Space/Enter navigate.
 
@@ -106,7 +107,7 @@ Shipped profiles: `potato` (everything below minimum), `ultra_low` (moderate run
 ```json
 {
   "version": 1,
-  "options": { "toggle_key": 118, "ui_scale": 1.0, "settings_xml_path": "", "last_profile": "",
+  "options": { "toggle_key": 118, "next_profile_key": 0, "ui_scale": 1.0, "settings_xml_path": "", "last_profile": "",
                "log_debug": false, "mod_enabled": true, "auto_apply": true,
                "custom_hidden_models": ["prop_bench_01a", "0x1A2B3C4D"] },
   "state": {
@@ -118,7 +119,7 @@ Shipped profiles: `potato` (everything below minimum), `ultra_low` (moderate run
 }
 ```
 
-`toggle_key` is a Windows virtual-key code (118 = F7). Profiles use the same `settings` / `limits` / `settings_xml` schema.
+`toggle_key` and `next_profile_key` are Windows virtual-key codes (118 = F7; 0 = unbound). Profiles use the same `settings` / `limits` / `settings_xml` schema.
 
 ## Build
 

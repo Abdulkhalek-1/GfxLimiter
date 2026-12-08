@@ -26,8 +26,10 @@ public:
     void detach(bool processTerminating);   // DllMain: unregister, restore WndProc, free resources
 
     void onKey(DWORD key, bool down, bool wasDownBefore);  // ScriptHookV keyboard handler
-    bool captureNextKey() const { return capturingKey_; }
-    void beginKeyCapture() { capturingKey_ = true; }
+    // The next key press is stored in `target` (Esc cancels). A key already
+    // bound to the other action is refused.
+    bool capturingKeyFor(const std::atomic<int>& target) const { return captureTarget_.load() == &target; }
+    void beginKeyCapture(std::atomic<int>& target) { captureTarget_ = &target; }
 
 private:
     UiManager() = default;
@@ -49,7 +51,7 @@ private:
     ID3D11DeviceContext* context_ = nullptr;
     float appliedScale_ = 0.0f;
     bool wasOpen_ = false;
-    std::atomic<bool> capturingKey_{false};
+    std::atomic<std::atomic<int>*> captureTarget_{nullptr};
     std::atomic<int> wheelFromMessages_{0};  // WHEEL_DELTA units
     std::atomic<bool> sawWheelMessage_{false};
     char iniPath_[1024] = {};

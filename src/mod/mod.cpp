@@ -46,6 +46,13 @@ void sampleGameCursor(GameCursor& c) {
     c.stampMs = GetTickCount64();
 }
 
+void postFeedNotice(const std::string& text) {
+    namespace n = natives;
+    n::BEGIN_TEXT_COMMAND_THEFEED_POST("STRING");
+    n::ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(text.c_str());
+    n::END_TEXT_COMMAND_THEFEED_POST_TICKER(false, false);
+}
+
 }  // namespace
 
 ModContext& mod() { return *g_mod; }
@@ -95,6 +102,19 @@ std::string ModContext::saveConfig() {
         return "Save failed: " + err;
     }
     return "Configuration saved to " + config->file().u8string();
+}
+
+void ModContext::notify(std::string text) {
+    std::lock_guard<std::mutex> lock(noticeMutex_);
+    notice_ = std::move(text);
+}
+
+bool ModContext::takeNotice(std::string* out) {
+    std::lock_guard<std::mutex> lock(noticeMutex_);
+    if (notice_.empty()) return false;
+    *out = std::move(notice_);
+    notice_.clear();
+    return true;
 }
 
 void onAttach(HMODULE module) {
@@ -147,6 +167,7 @@ void scriptMain() {
         if (!m.config->loadOptions(&err)) LOG_ERROR("config", "settings.json not loaded, using defaults: %s", err.c_str());
         if (m.config->app().logDebug) Logger::instance().setMinLevel(LogLevel::Debug);
         m.toggleKey = m.config->app().toggleKey;
+        m.nextProfileKey = m.config->app().nextProfileKey;
         m.settingsXmlPath = m.config->app().settingsXmlPath.empty()
                                 ? paths::defaultSettingsXml()
                                 : std::filesystem::u8path(m.config->app().settingsXmlPath);
@@ -173,6 +194,8 @@ void scriptMain() {
         const bool open = m.menuOpen.load();
         controller.tick(open);
         if (open && m.game.compatible()) sampleGameCursor(m.cursor);
+        std::string notice;
+        if (m.game.compatible() && m.takeNotice(&notice)) postFeedNotice(notice);
         shv::scriptWait(0);
     }
 }

@@ -83,15 +83,19 @@ void UiManager::shutdownImGui() {
 void UiManager::onKey(DWORD key, bool down, bool wasDownBefore) {
     if (!down || wasDownBefore) return;
     ModContext& m = mod();
-    if (capturingKey_) {
-        if (key != VK_ESCAPE && key != VK_LBUTTON && key != VK_RBUTTON) m.toggleKey = static_cast<int>(key);
-        capturingKey_ = false;
+    const int k = static_cast<int>(key);
+    if (std::atomic<int>* target = captureTarget_.exchange(nullptr)) {
+        std::atomic<int>& other = target == &m.toggleKey ? m.nextProfileKey : m.toggleKey;
+        if (key != VK_ESCAPE && key != VK_LBUTTON && key != VK_RBUTTON && k != other.load()) *target = k;
         return;
     }
-    if (m.ready && static_cast<int>(key) == m.toggleKey.load()) {
+    if (!m.ready) return;
+    if (k == m.toggleKey.load()) {
         const bool open = !m.menuOpen.load();
         m.menuOpen = open;
         LOG_DEBUG("ui", "menu %s", open ? "opened" : "closed");
+    } else if (k == m.nextProfileKey.load()) {
+        m.nextProfileRequested = true;
     }
 }
 
@@ -288,6 +292,10 @@ void UiManager::onPresent(IDXGISwapChain* swapChain) {
     const bool open = m.menuOpen.load();
 
     std::lock_guard<std::mutex> lock(imguiMutex_);
+    // Profile hotkey: handled here so all config/profile access stays on this
+    // thread. Ignored while a menu text field has focus (the key is being typed).
+    if (m.nextProfileRequested.exchange(false) && !(open && initialised_ && ImGui::GetIO().WantTextInput))
+        loadNextProfile(m);
     if (!open) {
         if (wasOpen_ && initialised_) {
             ImGui::GetIO().ClearInputKeys();

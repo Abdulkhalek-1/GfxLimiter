@@ -42,6 +42,10 @@ struct ModContext {
     std::atomic<bool> ready{false};
     std::atomic<bool> menuOpen{false};
     std::atomic<int> toggleKey{0x76};  // mirrors config->app().toggleKey for the keyboard thread
+    std::atomic<int> nextProfileKey{0};  // mirrors config->app().nextProfileKey; 0 = unbound
+    // Set by the keyboard thread, consumed on the render thread, which owns
+    // config/profile access (see UiManager::onPresent).
+    std::atomic<bool> nextProfileRequested{false};
     GameCursor cursor;
 
     // UI-thread helpers (file I/O). Each returns a human-readable result.
@@ -49,6 +53,14 @@ struct ModContext {
     std::string writeSettingsXml();
     std::string restoreSettingsXmlBackup();
     std::string saveConfig();
+
+    // In-game feed notification: posted from any thread, shown by the script thread.
+    void notify(std::string text);
+    bool takeNotice(std::string* out);
+
+private:
+    std::mutex noticeMutex_;
+    std::string notice_;  // latest only: a newer notice replaces an unshown one
 };
 
 ModContext& mod();

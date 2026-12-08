@@ -38,8 +38,14 @@ public:
     bool load(const std::string& name, GraphicsManager& gm, std::vector<std::string>* warnings, std::string* error);
     bool save(const std::string& name, const GraphicsManager& gm, std::string* error);
     bool remove(const std::string& name, std::string* error);
+    // Fails if `to` already exists.
+    bool rename(const std::string& from, const std::string& to, std::string* error);
 
-    // Profile names map to file names: only [A-Za-z0-9_-], 1..48 chars.
+    // The profile after `current` in list() order, wrapping around; the first
+    // one if `current` is not listed; empty if there are no profiles.
+    std::string next(const std::string& current) const;
+
+    // Profile names map to file names: [A-Za-z0-9_-] and inner spaces, 1..48 chars.
     static bool isValidName(const std::string& name);
     std::filesystem::path pathFor(const std::string& name) const;
     const std::filesystem::path& dir() const { return dir_; }

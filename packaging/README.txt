@@ -37,6 +37,8 @@ USING THE MENU
   - Orange names are experimental: the effect is real but not fully
     documented. Hover any row for details.
   - Profiles: potato (everything as low as possible), ultra_low, custom.
+    Bind "Next profile key" in Options & about to switch profiles without
+    opening the menu.
   - "Save config" keeps your settings for the next game start.
   - World Objects: hide trees, poles, props, or ALL movable objects
     (map-mod props too). "Also remove collision" makes hidden objects

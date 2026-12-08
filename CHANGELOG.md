@@ -2,6 +2,10 @@
 
 All versions target GTA V **Legacy**, single-player, with ScriptHookV.
 
+## Unreleased
+- **Next profile hotkey** (Options & about → *Next profile key*): switches to the next profile and applies it immediately, even with the menu closed; a game notification shows which profile is active. Unbound by default; stored as `options.next_profile_key`. ([#1](https://github.com/Abdulkhalek-1/GfxLimiter/issues/1))
+- Profiles can be **renamed**, and profile names may contain spaces.
+
 ## 1.4.0 — 2026-11-30
 First public release.
 - New menu theme: graphite surfaces with a violet accent, softer rounding and spacing, slimmer scrollbars. Status colours (green live, yellow pending, red error, orange experimental, blue engine read-back) are unchanged.
